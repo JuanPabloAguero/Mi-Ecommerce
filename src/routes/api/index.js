@@ -3,6 +3,7 @@ const express = require('express');
 const router = express.Router();
 const productsApiRoutes = require('./productsApiRoutes');
 const categoriesApiRoutes = require('./categoriesApiRoutes');
+const usersApiRoutes = require('./usersApiRoutes');
 const statsApiRoutes = require('./statsApiRoutes');
 const authApiRoutes = require('./authApiRoutes');
 const verifyToken = require('../../middlewares/verifyToken');
@@ -18,6 +19,7 @@ router.use('/auth', authApiRoutes);
 // La protección de estos recursos se define dentro de cada archivo de rutas
 router.use('/products', productsApiRoutes);
 router.use('/categories', categoriesApiRoutes);
+router.use('/users', usersApiRoutes);
 
 // Solo requiere estar autenticado
 router.use('/stats', verifyToken, statsApiRoutes);
