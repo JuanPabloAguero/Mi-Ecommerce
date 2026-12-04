@@ -1,6 +1,9 @@
 <main class="products-section" style="padding: 20px 50px; min-height: 60vh;">
   <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 15px;">
-    <h1>Todos los Productos</h1>
+    <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+      <h1>Todos los Productos</h1>
+      <%- include('../partials/categoriesDropdown') %>
+    </div>
 
     <!-- Selector de Ordenamiento por Precio -->
     <div style="display: flex; align-items: center; gap: 10px;">

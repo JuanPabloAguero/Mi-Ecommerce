@@ -1,0 +1,28 @@
+<!-- views/partials/categoriesDropdown.ejs -->
+<details class="categories-dropdown">
+  <summary class="btn-categories-toggle">
+    <i class="fas fa-list" aria-hidden="true"></i>
+    <span>Categorías</span>
+    <i class="fas fa-chevron-down categories-chevron" aria-hidden="true"></i>
+  </summary>
+
+  <nav class="categories-popover" aria-label="Categorías disponibles">
+    <ul class="categories-popover-list">
+      <% if (typeof categories !== 'undefined' && Array.isArray(categories) && categories.length > 0) { %>
+        <% categories.forEach(category => { %>
+          <li>
+            <a
+              href="/categories/<%= encodeURIComponent(category.name) %>"
+              class="categories-popover-link"
+            >
+              <i class="fas fa-tag" aria-hidden="true"></i>
+              <span><%= category.name %></span>
+            </a>
+          </li>
+        <% }) %>
+      <% } else { %>
+        <li class="categories-popover-status">No hay categorías disponibles.</li>
+      <% } %>
+    </ul>
+  </nav>
+</details>

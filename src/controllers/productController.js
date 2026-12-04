@@ -1,4 +1,5 @@
 const productService = require('../services/productService');
+const categoryService = require('../services/categoryService');
 
 const productController = {
   // Función para listar todos los productos con soporte de ordenamiento
@@ -8,11 +9,13 @@ const productController = {
     
     // Delegar el ordenamiento al servicio
     const products = productService.sortProductsByPrice(allProducts, sort);
+    const categories = categoryService.getAllCategories();
 
     res.render('pages/products', {
       title: 'Todos los Productos',
       products,
-      currentSort: sort || ''
+      currentSort: sort || '',
+      categories
     });
   },
 
@@ -29,15 +32,18 @@ const productController = {
     });
   },
 
-  // Mostrar productos de una categoría
+  // Mostrar productos de una categoría con soporte de ordenamiento por precio
   category: (req, res) => {
     const { category } = req.params;
-    const products = productService.getProductsByCategory(category);
+    const { sort } = req.query;
+    const categoryProducts = productService.getProductsByCategory(category);
+    const products = productService.sortProductsByPrice(categoryProducts, sort);
 
     res.render('pages/category', {
       title: `Categoría: ${category}`,
       categoryName: category,
-      products
+      products,
+      currentSort: sort || ''
     });
   },
 
