@@ -30,9 +30,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // 1. Si el carrito está vacío
     if (!cartItems || cartItems.length === 0) {
       wrapper.innerHTML = `
-        <section style="text-align: center; padding: 40px 0;">
-          <p style="font-size: 18px; color: #666; margin-bottom: 20px;">Tu carrito de compras está vacío.</p>
-          <a href="/" class="btn-checkout" style="display: inline-block;">Explorar productos</a>
+        <section class="cart-empty">
+          <p class="cart-empty-text">Tu carrito de compras está vacío.</p>
+          <a href="/" class="btn-checkout">Explorar productos</a>
         </section>
       `;
       return;
@@ -42,7 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let itemsList = document.getElementById('cart-items-list');
     if (!itemsList) {
       wrapper.innerHTML = `
-        <form action="/cart/clear" method="POST" style="text-align: right; margin-bottom: 15px;">
+        <form action="/cart/clear" method="POST" class="cart-clear-form">
           <button type="submit" class="btn-remove">Vaciar carrito</button>
         </form>
         <section class="cart-list" id="cart-items-list"></section>
@@ -84,21 +84,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
         newArticle.innerHTML = `
           <div class="cart-item-info">
-            <img src="${item.image}" alt="${item.name}" style="width:50px; height:50px; object-fit:cover;">
+            <img src="${item.image}" alt="${item.name}" class="cart-item-img">
             <span class="cart-item-title">${item.name}</span>
-            <small style="color: #666; font-size: 12px; margin-top: 3px;">
+            <small class="cart-item-stock">
               Stock disponible: <strong>${item.stock}</strong>
             </small>
           </div>
 
           <div class="cart-item-controls">
-            <form action="/cart/remove" method="POST" style="display:inline;">
+            <form action="/cart/remove" method="POST" class="cart-inline-form">
               <input type="hidden" name="productId" value="${item.id}">
               <button type="submit" class="btn-remove">Quitar</button>
             </form>
 
-            <div class="quantity-picker" style="display:flex; align-items:center; gap:5px;">
-              <form action="/cart/update" method="POST" style="display:inline;">
+            <div class="quantity-picker">
+              <form action="/cart/update" method="POST" class="cart-inline-form">
                 <input type="hidden" name="productId" value="${item.id}">
                 <input type="hidden" name="action" value="decrease">
                 <button type="submit" class="quantity-btn">-</button>
@@ -106,7 +106,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
               <span class="quantity-value" id="quantity-${item.id}">${item.quantity}</span>
 
-              <form action="/cart/update" method="POST" style="display:inline;">
+              <form action="/cart/update" method="POST" class="cart-inline-form">
                 <input type="hidden" name="productId" value="${item.id}">
                 <input type="hidden" name="action" value="increase">
                 ${isMaxStock 

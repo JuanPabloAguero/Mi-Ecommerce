@@ -7,7 +7,7 @@
    <div id="cart-content-wrapper">
     <% if (cartItems && cartItems.length > 0) { %>
       <!-- Botón Vaciar Carrito -->
-      <form action="/cart/clear" method="POST" style="text-align: right; margin-bottom: 15px;">
+      <form action="/cart/clear" method="POST" class="cart-clear-form">
         <button type="submit" class="btn-remove">Vaciar carrito</button>
       </form>
 
@@ -16,26 +16,26 @@
         <% cartItems.forEach(item => { %>
           <article class="cart-item" data-id="<%= item.id %>">
             <div class="cart-item-info">
-              <img src="<%= item.image %>" alt="<%= item.name %>" style="width:50px; height:50px; object-fit:cover;">
+              <img src="<%= item.image %>" alt="<%= item.name %>" class="cart-item-img">
               <span class="cart-item-title"><%= item.name %></span>
               <!-- Texto con el stock total disponible -->
-                <small style="color: #666; font-size: 12px; margin-top: 3px;">
-                  Stock disponible: <strong><%= item.stock %></strong>
-                </small>
+              <small class="cart-item-stock">
+                Stock disponible: <strong><%= item.stock %></strong>
+              </small>
             </div>
 
             <div class="cart-item-controls">
               <!-- Quitar producto -->
-              <form action="/cart/remove" method="POST" style="display:inline;">
+              <form action="/cart/remove" method="POST" class="cart-inline-form">
                 <input type="hidden" name="productId" value="<%= item.id %>">
                 <button type="submit" class="btn-remove">Quitar</button>
               </form>
 
               <!-- Controles ➕ y ➖ -->
-              <div class="quantity-picker" style="display:flex; align-items:center; gap:5px;">
+              <div class="quantity-picker">
                 
                 <!-- Formulario Decrementar (-) -->
-                <form action="/cart/update" method="POST" style="display:inline;">
+                <form action="/cart/update" method="POST" class="cart-inline-form">
                   <input type="hidden" name="productId" value="<%= item.id %>">
                   <input type="hidden" name="action" value="decrease">
                   <button type="submit" class="quantity-btn">-</button>
@@ -45,7 +45,7 @@
                 <span class="quantity-value" id="quantity-<%= item.id %>"><%= item.quantity %></span>
 
                 <!-- Formulario Incrementar (+) validando stock -->
-                <form action="/cart/update" method="POST" style="display:inline;">
+                <form action="/cart/update" method="POST" class="cart-inline-form">
                   <input type="hidden" name="productId" value="<%= item.id %>">
                   <input type="hidden" name="action" value="increase">
                   
@@ -76,9 +76,9 @@
 
     <% } else { %>
       <!-- Carrito Vacío -->
-      <section style="text-align: center; padding: 40px 0;">
-        <p style="font-size: 18px; color: #666; margin-bottom: 20px;">Tu carrito de compras está vacío.</p>
-        <a href="/" class="btn-checkout" style="display: inline-block;">Explorar productos</a>
+      <section class="cart-empty">
+        <p class="cart-empty-text">Tu carrito de compras está vacío.</p>
+        <a href="/" class="btn-checkout">Explorar productos</a>
       </section>
     <% } %>
   </div>
