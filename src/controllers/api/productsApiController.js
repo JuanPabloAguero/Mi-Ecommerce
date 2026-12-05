@@ -1,5 +1,6 @@
 // src/controllers/api/productsApiController.js
 const productService = require('../../services/productService');
+const eventService = require('../../services/eventService');
 
 const productsApiController = {
   // GET /api/products
@@ -20,6 +21,14 @@ const productsApiController = {
       return res.status(400).json({ error: 'Datos inválidos', details: errors });
     }
 
+    // Evento que informa al WebSocket que se ha creado un producto
+    eventService.emitAdminActivity({
+      entity: 'product',
+      action: 'created',
+      message: `Producto creado: "${product.name}" (#${product.id})`,
+      actorId: req.user?.id ?? null
+    });
+
     res.status(201).json(product);
   },
 
@@ -31,6 +40,14 @@ const productsApiController = {
       return res.status(400).json({ error: 'Datos inválidos', details: errors });
     }
 
+    // Evento que informa al WebSocket que se ha actualizado un producto
+    eventService.emitAdminActivity({
+      entity: 'product',
+      action: 'updated',
+      message: `Producto actualizado: "${product.name}" (#${product.id})`,
+      actorId: req.user?.id ?? null
+    });
+
     res.status(200).json(product);
   },
 
@@ -38,7 +55,16 @@ const productsApiController = {
   remove: (req, res) => {
     try {
       productService.deleteProduct(req.product.id);
-      res.status(200).json({ message: 'Producto eliminado', id: req.product.id })
+
+      // Evento que informa al WebSocket que se ha eliminado un producto
+      eventService.emitAdminActivity({
+        entity: 'product',
+        action: 'deleted',
+        message: `Producto eliminado: "${req.product.name}" (#${req.product.id})`,
+        actorId: req.user?.id ?? null
+      });
+
+      res.status(200).json({ message: 'Producto eliminado', id: req.product.id });
     } catch (error) {
       // Producto referenciado por order_items (clave foránea)
       if (error.code === 'SQLITE_CONSTRAINT_FOREIGNKEY') {

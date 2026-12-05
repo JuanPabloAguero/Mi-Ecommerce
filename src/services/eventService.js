@@ -20,8 +20,16 @@ class EventService {
    * @param {WebSocket} ws 
    */
   removeClient(ws) {
+    const wasAdmin = Boolean(ws && ws.adminUser);
+    if (ws) {
+      ws.adminUser = null;
+    }
     this.clients.delete(ws);
     console.log(`[EventService] Cliente desconectado. Total activos: ${this.clients.size}`);
+
+    if (wasAdmin) {
+      this.broadcastAdminPresence();
+    }
   }
 
   /**
@@ -75,6 +83,81 @@ class EventService {
       if (client.readyState === 1) { // WebSocket.OPEN
         client.send(message);
       }
+    });
+  }
+
+  /**
+   * Registrar un socket autenticado como administrador y actualizar la presencia
+   * @param {WebSocket} ws
+   * @param {{ id: number, name: string, email: string }} adminUser
+   */
+  registerAdmin(ws, adminUser) {
+    if (!ws || ws.readyState !== 1 || !adminUser) return;
+
+    ws.adminUser = {
+      id: adminUser.id,
+      name: adminUser.name,
+      email: adminUser.email
+    };
+
+    // Garantiza que el socket esté registrado aunque admin:auth llegue antes de finalizar sessionMiddleware
+    this.clients.add(ws);
+    this.broadcastAdminPresence();
+  }
+
+  /**
+   * Obtener la lista de administradores conectados, deduplicados por ID
+   * @returns {Array<{ id: number, name: string, email: string }>}
+   */
+  getOnlineAdmins() {
+    const adminsById = new Map();
+
+    this.clients.forEach((client) => {
+      if (client.readyState === 1 && client.adminUser) {
+        adminsById.set(client.adminUser.id, {
+          id: client.adminUser.id,
+          name: client.adminUser.name,
+          email: client.adminUser.email
+        });
+      }
+    });
+
+    return Array.from(adminsById.values());
+  }
+
+  /**
+   * Emitir un evento exclusivamente a los sockets autenticados como administradores
+   * @param {string} type
+   * @param {Object} payload
+   */
+  emitToAdmins(type, payload) {
+    this.clients.forEach((client) => {
+      if (client.adminUser) {
+        this.emitTo(client, type, payload);
+      }
+    });
+  }
+
+  /**
+   * Enviar la lista actualizada de administradores conectados solo a los sockets de admins
+   */
+  broadcastAdminPresence() {
+    this.emitToAdmins('admin:presence', {
+      admins: this.getOnlineAdmins()
+    });
+  }
+
+  /**
+   * Emitir una notificación de actividad en vivo a todos los administradores conectados
+   * @param {{ entity: string, action: string, message: string, actorId?: number|null }} activity
+   */
+  emitAdminActivity({ entity, action, message, actorId = null }) {
+    this.emitToAdmins('admin:activity', {
+      entity,
+      action,
+      message,
+      actorId,
+      timestamp: new Date().toISOString()
     });
   }
 }

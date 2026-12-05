@@ -1,5 +1,6 @@
 const userService = require('../services/userService');
 const authService = require('../services/authService');
+const eventService = require('../services/eventService');
 
 const authController = {
   login: (req, res) => {
@@ -48,7 +49,15 @@ const authController = {
   // Procesar el registro tras pasar la validación
   processRegister: async (req, res) => {
     try {
-      await userService.register(req.body);
+      const user = await userService.register(req.body);
+
+      eventService.emitAdminActivity({
+        entity: 'user',
+        action: 'created',
+        message: `Nuevo usuario registrado: "${user.name}" (#${user.id})`,
+        actorId: user.id
+      });
+
       return res.redirect('/login');
     } catch (error) {
       const { firstName = '', lastName = '', email = '' } = req.body;

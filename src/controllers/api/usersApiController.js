@@ -1,5 +1,6 @@
 // src/controllers/api/usersApiController.js
 const userService = require('../../services/userService');
+const eventService = require('../../services/eventService');
 
 const usersApiController = {
   // GET /api/users - Lista todos los usuarios (sin password_hash)
@@ -16,6 +17,14 @@ const usersApiController = {
   create: async (req, res) => {
     try {
       const user = await userService.createUser(req.body || {});
+
+      eventService.emitAdminActivity({
+        entity: 'user',
+        action: 'created',
+        message: `Usuario creado: "${user.name}" (#${user.id})`,
+        actorId: req.user?.id ?? null
+      });
+
       return res.status(201).json(user);
     } catch (error) {
       if (error.code === 'VALIDATION_ERROR') {
@@ -32,6 +41,14 @@ const usersApiController = {
   update: (req, res) => {
     try {
       const user = userService.updateUser(req.targetUser.id, req.body || {});
+
+      eventService.emitAdminActivity({
+        entity: 'user',
+        action: 'updated',
+        message: `Usuario actualizado: "${user.name}" (#${user.id})`,
+        actorId: req.user?.id ?? null
+      });
+
       return res.status(200).json(user);
     } catch (error) {
       if (error.code === 'VALIDATION_ERROR') {
@@ -53,6 +70,14 @@ const usersApiController = {
   remove: (req, res) => {
     try {
       userService.deleteUser(req.targetUser.id, req.user?.id);
+
+      eventService.emitAdminActivity({
+        entity: 'user',
+        action: 'deleted',
+        message: `Usuario eliminado: "${req.targetUser.name}" (#${req.targetUser.id})`,
+        actorId: req.user?.id ?? null
+      });
+      
       return res.status(200).json({ message: 'Usuario eliminado', user: req.targetUser });
     } catch (error) {
       if (error.code === 'CANNOT_DELETE_SELF') {

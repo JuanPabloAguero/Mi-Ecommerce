@@ -9,6 +9,8 @@ const { SESSION_SECRET, IS_PRODUCTION } = require('./src/config/env');
 const expressLayouts = require('express-ejs-layouts');
 const runMigration = require('./db/migrate');
 const eventService = require('./src/services/eventService');
+const authService = require('./src/services/authService');
+const userModel = require('./src/models/userModel');
 const cors = require('cors');
 const apiRoutes = require('./src/routes/api');
 const apiErrorHandler = require('./src/middlewares/apiErrorHandler');
@@ -92,6 +94,52 @@ wss.on("connection", (ws, req) => {
     if (ws.readyState !== WebSocket.OPEN) return;
 
     eventService.addClient(ws, sessionId); // Rcibe el ID de sesión del socket
+  });
+
+  // Autenticación del Dashboard de administración por primer mensaje JWT
+  ws.on("message", (rawMessage) => {
+    let data;
+    try {
+      data = JSON.parse(rawMessage.toString());
+    } catch {
+      return; // Ignora mensajes que no sean JSON válido
+    }
+
+    if (!data || data.type !== 'admin:auth') return;
+
+    const token = data.payload && typeof data.payload.token === 'string'
+      ? data.payload.token.trim()
+      : '';
+
+    if (!token) {
+      ws.close(4001, 'Token no proporcionado');
+      return;
+    }
+
+    let decoded;
+    try {
+      decoded = authService.verifyAccessToken(token);
+    } catch {
+      ws.close(4001, 'Token inválido o expirado');
+      return;
+    }
+
+    if (decoded.role !== 'admin') {
+      ws.close(4003, 'Se requieren permisos de administrador');
+      return;
+    }
+
+    const adminUser = userModel.findById(decoded.id);
+    if (!adminUser || adminUser.role !== 'admin') {
+      ws.close(4003, 'Se requieren permisos de administrador');
+      return;
+    }
+
+    eventService.registerAdmin(ws, {
+      id: adminUser.id,
+      name: adminUser.name,
+      email: adminUser.email
+    });
   });
 
   ws.on("close", () => {

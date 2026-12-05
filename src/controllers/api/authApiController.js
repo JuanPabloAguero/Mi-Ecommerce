@@ -1,12 +1,21 @@
 // src/controllers/api/authApiController.js
 const userService = require('../../services/userService');
 const authService = require('../../services/authService');
+const eventService = require('../../services/eventService');
 
 const authApiController = {
   // POST /api/auth/register
   register: async (req, res) => {
     try {
       const user = await userService.register(req.body || {});
+
+      eventService.emitAdminActivity({
+        entity: 'user',
+        action: 'created',
+        message: `Nuevo usuario registrado: "${user.name}" (#${user.id})`,
+        actorId: user.id
+      });
+      
       return res.status(201).json(user);
     } catch (error) {
       if (error.code === 'VALIDATION_ERROR') {
