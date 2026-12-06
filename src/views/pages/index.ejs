@@ -1,0 +1,66 @@
+<!-- Botón desplegable de Categorías (Superior) -->
+<div class="top-categories-bar">
+  <%- include('../partials/categoriesDropdown') %>
+</div>
+
+<!-- Categorías (Superior) -->
+<%- include('../partials/categoriesBar') %>
+
+<!-- Banner superior para acceder a todos los productos -->
+<div style="text-align: right; padding: 15px 50px 0 50px;">
+  <a href="/products" class="btn-view-all">
+    Ver todos los productos <i class="fas fa-arrow-right"></i>
+  </a>
+</div>
+
+<!-- ProductHero (Promociones) -->
+<section class="hero-section">
+
+  <!-- Tarjeta 1: Combo Plus -->
+  <div class="hero-banner promo-combo-plus">
+    <div class="hero-info">
+      <h3>50% OFF en Combo Plus</h3>
+      <p>Canjeando 50.000 puntos MiEcommerce.</p>
+    </div>
+  </div>
+
+  <!-- Tarjeta 2: HBO Max -->
+  <div class="hero-banner promo-hbo-max">
+    <div class="hero-info">
+      <h3>50% OFF en HBO Max</h3>
+      <p>Canjeando 50.000 puntos MiEcommerce.</p>
+    </div>
+  </div>
+
+</section>
+
+<!-- Grilla 1: Te puede interesar -->
+<section class="products-section">
+  <h2>Te puede interesar</h2>
+  <div class="product-grid">
+    <% if (suggestedProducts && suggestedProducts.length > 0) { %>
+      <% suggestedProducts.forEach(product => { %>
+        <%- include('../partials/productCard', { product: product }) %>
+      <% }) %>
+    <% } else { %>
+      <p>No hay productos sugeridos disponibles en este momento.</p>
+    <% } %>
+  </div>
+</section>
+
+<!-- Grilla 2: Los más pedidos -->
+<section class="products-section" style="background-color: #f0f0f0;">
+  <h2>Los más pedidos</h2>
+  <div class="product-grid">
+    <% if (mostOrderedProducts && mostOrderedProducts.length > 0) { %>
+      <% mostOrderedProducts.forEach(product => { %>
+        <%- include('../partials/productCard', { product: product }) %>
+      <% }) %>
+    <% } else { %>
+      <p>No hay productos destacados disponibles.</p>
+    <% } %>
+  </div>
+</section>
+
+<!-- Categorías (Inferior) -->
+<%- include('../partials/categoriesBar') %>

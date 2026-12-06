@@ -1,0 +1,12 @@
+<form action="/search" method="GET" class="search-bar">
+  <input 
+    type="text" 
+    name="query" 
+    placeholder="Buscar productos..." 
+    class="search-bar-input"
+    value="<%= typeof query !== 'undefined' ? query : '' %>"
+  >
+  <button type="submit" class="search-bar-btn">
+    <i class="fas fa-search search-bar-icon"></i>
+  </button>
+</form>

@@ -1,0 +1,85 @@
+<main class="cart-container">
+  <a href="/" class="back-link"><i class="fas fa-arrow-left"></i> Volver a la tienda</a>
+
+  <h1 class="cart-title">Productos en tu Carrito</h1>
+
+  <!-- Contenedor dinámico del carrito -->
+   <div id="cart-content-wrapper">
+    <% if (cartItems && cartItems.length > 0) { %>
+      <!-- Botón Vaciar Carrito -->
+      <form action="/cart/clear" method="POST" class="cart-clear-form">
+        <button type="submit" class="btn-remove">Vaciar carrito</button>
+      </form>
+
+      <!-- Listado dinámico -->
+      <section class="cart-list" id="cart-items-list">
+        <% cartItems.forEach(item => { %>
+          <article class="cart-item" data-id="<%= item.id %>">
+            <div class="cart-item-info">
+              <img src="<%= item.image %>" alt="<%= item.name %>" class="cart-item-img">
+              <span class="cart-item-title"><%= item.name %></span>
+              <!-- Texto con el stock total disponible -->
+              <small class="cart-item-stock">
+                Stock disponible: <strong><%= item.stock %></strong>
+              </small>
+            </div>
+
+            <div class="cart-item-controls">
+              <!-- Quitar producto -->
+              <form action="/cart/remove" method="POST" class="cart-inline-form">
+                <input type="hidden" name="productId" value="<%= item.id %>">
+                <button type="submit" class="btn-remove">Quitar</button>
+              </form>
+
+              <!-- Controles ➕ y ➖ -->
+              <div class="quantity-picker">
+                
+                <!-- Formulario Decrementar (-) -->
+                <form action="/cart/update" method="POST" class="cart-inline-form">
+                  <input type="hidden" name="productId" value="<%= item.id %>">
+                  <input type="hidden" name="action" value="decrease">
+                  <button type="submit" class="quantity-btn">-</button>
+                </form>
+
+                <!-- Cantidad actual -->
+                <span class="quantity-value" id="quantity-<%= item.id %>"><%= item.quantity %></span>
+
+                <!-- Formulario Incrementar (+) validando stock -->
+                <form action="/cart/update" method="POST" class="cart-inline-form">
+                  <input type="hidden" name="productId" value="<%= item.id %>">
+                  <input type="hidden" name="action" value="increase">
+                  
+                  <% if (item.quantity >= item.stock) { %>
+                    <button type="button" class="quantity-btn disabled" disabled title="Límite de stock alcanzado">+</button>
+                  <% } else { %>
+                    <button type="submit" class="quantity-btn">+</button>
+                  <% } %>
+                </form>
+
+              </div>
+
+              <!-- Precio y Subtotal -->
+              <span class="cart-item-price" id="subtotal-<%= item.id %>">$<%= item.subtotal.toLocaleString('es-AR') %></span>
+            </div>
+          </article>
+        <% }) %>
+      </section>
+
+      <!-- Total General -->
+      <section class="cart-summary">
+        <div class="total-points">
+          <span>Total General</span>
+          <strong id="cart-total">$<%= total.toLocaleString('es-AR') %></strong>
+        </div>
+        <a href="/checkout" class="btn-checkout">Ir a Pagar</a>
+      </section>
+
+    <% } else { %>
+      <!-- Carrito Vacío -->
+      <section class="cart-empty">
+        <p class="cart-empty-text">Tu carrito de compras está vacío.</p>
+        <a href="/" class="btn-checkout">Explorar productos</a>
+      </section>
+    <% } %>
+  </div>
+</main>
