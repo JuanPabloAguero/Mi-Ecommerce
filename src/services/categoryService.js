@@ -2,11 +2,13 @@
 const categoryModel = require('../models/categoryModel');
 
 const categoryService = {
+  // Obtener todas las categorías
   getAllCategories: () => categoryModel.findAll(),
 
+  // Obtener una categoría por ID
   getCategoryById: (id) => categoryModel.findById(id),
 
-  // Devuelve un array de mensajes (vacío = válido)
+  // Validar datos de la categoría (devuelve array de errores)
   validateCategoryData: (data = {}) => {
     const errors = [];
 
@@ -19,7 +21,7 @@ const categoryService = {
     return errors;
   },
 
-  // Devuelve { errors } | { duplicate: true } | { category }
+  // Crear categoría validando datos y duplicados
   createCategory: (data = {}) => {
     const errors = categoryService.validateCategoryData(data);
     if (errors.length > 0) return { errors };
@@ -30,18 +32,19 @@ const categoryService = {
     return { category: categoryModel.create(name) };
   },
 
-  // Devuelve { errors } | { duplicate: true } | { category }
+  // Actualizar categoría validando datos y duplicados
   updateCategory: (id, data = {}) => {
     const errors = categoryService.validateCategoryData(data);
     if (errors.length > 0) return { errors };
 
     const name = data.name.trim();
     const sameName = categoryModel.findByName(name);
-    if (sameName && sameName.id !== id) return { duplicate: true };
+    if (sameName && sameName.id !== id) return { duplicate: true }; // si existe una categoria con el mismo nombre y no es la misma categoria que se esta actualizando, devuelve duplicado
 
     return { category: categoryModel.update(id, name) };
   },
 
+  // Eliminar una categoría por ID
   deleteCategory: (id) => categoryModel.remove(id),
 
   // Cantidad total de categorías

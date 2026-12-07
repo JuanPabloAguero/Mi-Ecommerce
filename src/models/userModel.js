@@ -10,11 +10,12 @@ const userModel = {
     return db.prepare(`SELECT ${PUBLIC_FIELDS} FROM users ORDER BY id`).all();
   },
 
+  // Busca un usuario por su id, devuelve el usuario sin password_hash
   findById: (id) => {
     return db.prepare(`SELECT ${PUBLIC_FIELDS} FROM users WHERE id = ?`).get(id) || null;
   },
 
-  // Incluye password_hash porque lo necesitará el login (próxima historia)
+  // Busca un usuario por su email, devuelve el usuario completo con password_hash (para verificar contraseña)
   findByEmail: (email) => {
     return db
       .prepare('SELECT id, name, email, password_hash, role, created_at FROM users WHERE email = ? COLLATE NOCASE')

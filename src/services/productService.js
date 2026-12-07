@@ -1,12 +1,12 @@
 const productModel = require('../models/productModel');
 
 const productService = {
-  // Obtener todos los productos desde la base de datos
+  // Obtener todos los productos
   getAllProducts: () => {
     return productModel.findAll();
   },
 
-  // Obtener producto por su ID directamente desde la base de datos
+  // Obtener un producto por ID
   getProductById: (id) => {
     return productModel.findById(id);
   },
@@ -30,11 +30,12 @@ const productService = {
       product => product.category === currentProduct.category && product.id !== currentProduct.id
     );
 
+    // Mezclar aleatoriamente y limitar resultados
     const shuffled = [...related].sort(() => 0.5 - Math.random());
     return shuffled.slice(0, limit);
   },
 
-  // Obtener productos sugeridos para la Home
+  // Obtener productos sugeridos de forma aleatoria
   getSuggestedProducts: (limit = 5) => {
     const products = productModel.findAll();
     const shuffled = [...products].sort(() => 0.5 - Math.random());
@@ -46,6 +47,7 @@ const productService = {
     const products = productModel.findAll();
     let mostOrdered = products.filter(p => p.isMostOrdered === true);
 
+    // Si faltan para llegar al límite, completar con otros productos al azar
     if (mostOrdered.length < limit) {
       const remaining = products.filter(p => !p.isMostOrdered);
       const shuffledRemaining = [...remaining].sort(() => 0.5 - Math.random());
@@ -57,6 +59,7 @@ const productService = {
 
   // Ordenar productos por precio
   sortProductsByPrice: (products, sortType) => {
+    // Copiar para no mutar el array original
     const productsCopy = [...products];
 
     if (sortType === 'asc') {
@@ -123,6 +126,7 @@ const productService = {
     const fields = ['name', 'description', 'price', 'image', 'stock', 'isMostOrdered', 'category'];
     const candidate = { ...existing };
 
+    // Sobrescribir solo los campos enviados
     for (const field of fields) {
       if (data[field] !== undefined) candidate[field] = data[field];
     }

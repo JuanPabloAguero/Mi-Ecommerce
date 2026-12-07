@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS products (
 CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   name TEXT NOT NULL,
-  email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  email TEXT NOT NULL UNIQUE COLLATE NOCASE, -- Hace que no sea sensible a mayúsculas y minúsculas
   password_hash TEXT NOT NULL,
   role TEXT NOT NULL DEFAULT 'consumer' CHECK (role IN ('consumer', 'admin')),
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP

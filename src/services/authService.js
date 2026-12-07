@@ -4,6 +4,7 @@ const jwt = require('jsonwebtoken');
 const userModel = require('../models/userModel');
 const { JWT_SECRET, JWT_EXPIRES_IN } = require('../config/env');
 
+// Crea un error con código para que el controlador decida la respuesta
 function authError(code) {
   const error = new Error(code);
   error.code = code;
@@ -24,6 +25,7 @@ async function authenticate(email, password) {
     throw authError('INVALID_CREDENTIALS');
   }
 
+  // Comparar la contraseña ingresada con el hash guardado
   const validPassword = await bcrypt.compare(password, user.password_hash);
   if (!validPassword) {
     throw authError('INVALID_CREDENTIALS');
@@ -35,9 +37,9 @@ async function authenticate(email, password) {
 // Firma el JWT con los datos mínimos para identificar al usuario
 function generateToken(user) {
   return jwt.sign(
-    { sub: String(user.id), email: user.email, role: user.role },
-    JWT_SECRET,
-    { expiresIn: JWT_EXPIRES_IN }
+    { sub: String(user.id), email: user.email, role: user.role }, // Payload con ID (sub), email y rol
+    JWT_SECRET, // Clave secreta para firmar el token
+    { expiresIn: JWT_EXPIRES_IN } // Tiempo de expiración configurado
   );
 }
 
@@ -51,10 +53,11 @@ async function login(email, password) {
 // Verifica la firma y la expiración del JWT. Devuelve el usuario identificado.
 function verifyAccessToken(token) {
   try {
-    const decoded = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] });
+    // Verificar firma con HS256 (Hash-based Message Authentication Code con SHA-256) para evitar algoritmos inseguros
+    const decoded = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] }); // retorna el payload del token decodificado (sub, email, role)
 
     return {
-      id: Number(decoded.sub), // sub viaja como string
+      id: Number(decoded.sub), // se convierte a number porque jwt.verify devuelve un objeto con propiedades en formato string
       email: decoded.email,
       role: decoded.role
     };

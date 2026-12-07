@@ -3,8 +3,8 @@ const bcrypt = require('bcrypt');
 const userModel = require('../models/userModel');
 
 const SALT_ROUNDS = 10;
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const SPECIAL_CHAR_REGEX = /[!@#$%^&*(),.?"':{}|<>]/;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // Valida que el correo tenga un formato válido
+const SPECIAL_CHAR_REGEX = /[!@#$%^&*(),.?"':{}|<>]/; // Valida que la contraseña tenga caracteres especiales
 const VALID_ROLES = ['consumer', 'admin'];
 const MAX_NAME_LENGTH = 100;
 
@@ -16,7 +16,7 @@ function serviceError(code, details = []) {
   return error;
 }
 
-// Evita que .trim() falle si la API recibe un número, null u objeto
+// Convierte a string y evita que .trim() falle si la API recibe un número, null u objeto
 const asString = (value) => (typeof value === 'string' ? value : '');
 
 // Reglas compartidas de contraseña segura (usadas tanto en registro público como en alta desde el dashboard)
@@ -52,6 +52,7 @@ function validatePassword(password, { forbiddenTerms = [], email = '' } = {}) {
   return errors;
 }
 
+// Validación para el registro público de usuarios
 function validateRegistration(data = {}) {
   const firstName = asString(data.firstName).trim();
   const lastName = asString(data.lastName).trim();
@@ -67,9 +68,10 @@ function validateRegistration(data = {}) {
     errors.push('El email ingresado no es válido.');
   }
 
+  // Valida que la contraseña cumpla con los criterios de seguridad
   errors.push(
-    ...validatePassword(password, {
-      forbiddenTerms: firstName ? [firstName.toLowerCase()] : [],
+    ...validatePassword(password, { // se agrega el email y el nombre para validar que la contraseña no sea igual al email o al nombre
+      forbiddenTerms: firstName ? [firstName.toLowerCase()] : [], 
       email
     })
   );
@@ -103,10 +105,10 @@ function validateAdminUserData(data = {}, { requirePassword = false } = {}) {
 
   // En el alta administrativa se valida contraseña; en la edición no se modifica desde este endpoint
   if (requirePassword) {
-    const firstWord = name.split(/\s+/)[0];
+    const firstWord = name.split(/\s+/)[0]; // toma la primera palabra del nombre como término prohibido
     errors.push(
       ...validatePassword(password, {
-        forbiddenTerms: firstWord ? [firstWord.toLowerCase()] : [],
+        forbiddenTerms: firstWord ? [firstWord.toLowerCase()] : [], // se agrega la primera palabra del nombre como término prohibido
         email
       })
     );
@@ -115,6 +117,7 @@ function validateAdminUserData(data = {}, { requirePassword = false } = {}) {
   return { errors, clean: { name, email, role, password } };
 }
 
+// Registro público de usuario (asigna siempre rol consumer)
 async function register(data) {
   const { errors, clean } = validateRegistration(data);
   if (errors.length > 0) {
@@ -125,6 +128,7 @@ async function register(data) {
     throw serviceError('EMAIL_ALREADY_EXISTS');
   }
 
+  // Hashear la contraseña antes de guardarla
   const passwordHash = await bcrypt.hash(clean.password, SALT_ROUNDS);
 
   try {
@@ -169,6 +173,7 @@ async function createUser(data = {}) {
     throw serviceError('EMAIL_ALREADY_EXISTS');
   }
 
+  // Hashear la contraseña antes de guardarla
   const passwordHash = await bcrypt.hash(clean.password, SALT_ROUNDS);
 
   try {

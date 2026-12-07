@@ -11,7 +11,7 @@ class EventService {
    */
   addClient(ws, sessionId = null) {
     ws.sessionId = sessionId; // asocia el socket a su sesión para enviarle solo sus propios eventos
-    this.clients.add(ws);
+    this.clients.add(ws); // agrega el socket a la colección de conexiones activas
     console.log(`[EventService] Cliente conectado. Total activos: ${this.clients.size}`);
   }
 
@@ -20,15 +20,16 @@ class EventService {
    * @param {WebSocket} ws 
    */
   removeClient(ws) {
-    const wasAdmin = Boolean(ws && ws.adminUser);
+    const wasAdmin = Boolean(ws && ws.adminUser); // Guardar si era admin antes de limpiar
     if (ws) {
-      ws.adminUser = null;
+      ws.adminUser = null; // elimina al admin del socket
     }
-    this.clients.delete(ws);
+    this.clients.delete(ws); // elimina el socket de la colección de conexiones activas
     console.log(`[EventService] Cliente desconectado. Total activos: ${this.clients.size}`);
 
+    // Notificar presencia actualizada si se desconectó un admin
     if (wasAdmin) {
-      this.broadcastAdminPresence();
+      this.broadcastAdminPresence(); // notifica a los administradores conectados que un admin se desconectó
     }
   }
 
@@ -92,7 +93,7 @@ class EventService {
    * @param {{ id: number, name: string, email: string }} adminUser
    */
   registerAdmin(ws, adminUser) {
-    if (!ws || ws.readyState !== 1 || !adminUser) return;
+    if (!ws || ws.readyState !== 1 || !adminUser) return; // Ignorar si el socket no está abierto o faltan datos
 
     ws.adminUser = {
       id: adminUser.id,
@@ -110,11 +111,11 @@ class EventService {
    * @returns {Array<{ id: number, name: string, email: string }>}
    */
   getOnlineAdmins() {
-    const adminsById = new Map();
+    const adminsById = new Map(); // Map para evitar duplicados si un admin tiene varias pestañas
 
     this.clients.forEach((client) => {
       if (client.readyState === 1 && client.adminUser) {
-        adminsById.set(client.adminUser.id, {
+        adminsById.set(client.adminUser.id, { // map key: admin id, value: {id, name, email}
           id: client.adminUser.id,
           name: client.adminUser.name,
           email: client.adminUser.email
@@ -132,8 +133,8 @@ class EventService {
    */
   emitToAdmins(type, payload) {
     this.clients.forEach((client) => {
-      if (client.adminUser) {
-        this.emitTo(client, type, payload);
+      if (client.adminUser) { // verifica si el socket está autenticado como administrador
+        this.emitTo(client, type, payload); // Reutiliza emitTo para verificar readyState
       }
     });
   }
@@ -148,7 +149,7 @@ class EventService {
   }
 
   /**
-   * Emitir una notificación de actividad en vivo a todos los administradores conectados
+   * Emitir una notificación de actividad en vivo a todos los administradores conectados ante cada registro o CRUD
    * @param {{ entity: string, action: string, message: string, actorId?: number|null }} activity
    */
   emitAdminActivity({ entity, action, message, actorId = null }) {
@@ -157,7 +158,7 @@ class EventService {
       action,
       message,
       actorId,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString() // Marca de tiempo ISO para el feed en vivo
     });
   }
 }

@@ -1,4 +1,6 @@
+// Inicializar la conexión WebSocket y la sincronización del carrito cuando cargue el DOM
 document.addEventListener('DOMContentLoaded', () => {
+  // Referencias a los indicadores de estado, el contador del header y el toast
   const statusText = document.getElementById('ws-status-text');
   const statusDot = document.getElementById('ws-status-dot');
   const cartBadge = document.getElementById('cart-badge');
@@ -10,6 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function showCartEmptyNotification() {
     if (!toastElem) return;
 
+    // Hacer visible el toast quitando la clase que lo oculta
     toastElem.classList.remove('hidden');
 
     // Cancelar temporizador previo si existía
@@ -23,11 +26,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 3500);
   }
 
+  // Actualizar dinámicamente el DOM de la página /cart sin recargar
   function updateCartView(cartItems, total) {
     const wrapper = document.getElementById('cart-content-wrapper');
     if (!wrapper) return; // No estamos en la página /cart
 
-    // 1. Si el carrito está vacío
+    // 1. Si el carrito está vacío, reemplazar el contenido por el estado vacío
     if (!cartItems || cartItems.length === 0) {
       wrapper.innerHTML = `
         <section class="cart-empty">
@@ -57,7 +61,7 @@ document.addEventListener('DOMContentLoaded', () => {
       itemsList = document.getElementById('cart-items-list');
     }
 
-    // 2. Actualizar el Total General
+    // 2. Actualizar el Total General formateado en moneda local
     const totalElem = document.getElementById('cart-total');
     if (totalElem) {
       totalElem.textContent = `$${total.toLocaleString('es-AR')}`;
@@ -68,7 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
       let article = document.querySelector(`.cart-item[data-id="${item.id}"]`);
 
       if (article) {
-        // Si el producto ya existe en la vista, actualizamos sus valores
+        // Si el producto ya existe en la vista, actualizamos cantidad y subtotal
         const quantityElem = document.getElementById(`quantity-${item.id}`);
         const subtotalElem = document.getElementById(`subtotal-${item.id}`);
 
@@ -80,6 +84,7 @@ document.addEventListener('DOMContentLoaded', () => {
         newArticle.className = 'cart-item';
         newArticle.setAttribute('data-id', item.id);
 
+        // Deshabilitar el botón "+" si ya se alcanzó el stock disponible
         const isMaxStock = item.quantity >= item.stock;
 
         newArticle.innerHTML = `
@@ -137,6 +142,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let reconnectTimer = null;
 
+  // Abrir la conexión WebSocket y registrar sus manejadores de eventos
   function connect() {
     // Cancelar cualquier temporizador de reconexión pendiente para evitar llamadas duplicadas
     if (reconnectTimer) {
@@ -144,11 +150,12 @@ document.addEventListener('DOMContentLoaded', () => {
       reconnectTimer = null;
     }
 
+    // Elegir wss:// en HTTPS o ws:// en HTTP manteniendo el mismo host
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const wsUrl = `${protocol}//${window.location.host}`;
     let ws = new WebSocket(wsUrl);
 
-    // Cambio de estado al establecer la conexión
+    // Cambio de estado visual al establecer la conexión
     ws.onopen = () => {
       if (statusText) statusText.textContent = 'Conectado';
       if (statusDot) {
@@ -166,6 +173,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (data.type === 'cartUpdated' && data.payload) {
           const { cartCount, cartItems, total } = data.payload;
           
+          // Guardar cantidad anterior para detectar si el carrito pasó a estar vacío
           const previousCount = cartBadge ? Number(cartBadge.textContent) || 0 : 0;
 
           // 1. Actualizar badge del header
@@ -196,7 +204,7 @@ document.addEventListener('DOMContentLoaded', () => {
         statusDot.classList.add('disconnected');
       }
 
-      // Desvincular eventos del socket viejo
+      // Desvincular eventos del socket viejo para liberar referencias
       ws.onopen = null;
       ws.onmessage = null;
       ws.onerror = null;
@@ -221,5 +229,6 @@ document.addEventListener('DOMContentLoaded', () => {
     showCartEmptyNotification();
   }
 
+  // Iniciar la conexión al cargar la página
   connect();
 });

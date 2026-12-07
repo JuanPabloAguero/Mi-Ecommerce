@@ -2,9 +2,9 @@
 
 // Expone al usuario de la sesión: en req.user (igual que en la API) y en las vistas como currentUser
 const sessionLocals = (req, res, next) => {
-  const user = req.session.user || null;
-  req.user = user;
-  res.locals.currentUser = user;
+  const user = req.session.user || null; // Tomar usuario de la sesión o null si es anónimo
+  req.user = user; // Disponible en controladores
+  res.locals.currentUser = user; // Disponible en plantillas EJS
   next();
 };
 
@@ -17,6 +17,7 @@ const requireLogin = (req, res, next) => {
 // Exige rol admin (usar después de requireLogin)
 const requireAdminPage = (req, res, next) => {
   if (!req.user || req.user.role !== 'admin') {
+    // Mostrar vista 403 si no tiene permisos de administrador
     return res.status(403).render('pages/403', { title: 'Acceso denegado' });
   }
   next();

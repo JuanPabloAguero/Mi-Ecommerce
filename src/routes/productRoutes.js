@@ -3,10 +3,10 @@ const router = express.Router();
 const productController = require('../controllers/productController');
 const normalizeId = require('../middlewares/normalizeId');
 
-// Ruta principal del catálogo: GET /products
+// GET /products (muestra el catálogo de todos los productos)
 router.get('/', productController.list);
 
-// Ruta detalle del producto: GET /products/:id
+// GET /products/:id (muestra el detalle de un producto)
 router.get('/:id', normalizeId, productController.detail);
 
 module.exports = router;

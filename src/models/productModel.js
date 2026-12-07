@@ -2,7 +2,7 @@ const db = require('../../db/database');
 const categoryModel = require('./categoryModel');
 
 const productModel = {
-  // Obtener todos los productos mediante SQL
+  // Obtener todos los productos mediante SQL (LEFT JOIN en caso de que la categoría sea null, no muestra nada)
   findAll: () => {
     const query = `
       SELECT 
@@ -15,7 +15,7 @@ const productModel = {
         p.isMostOrdered,
         c.name AS category
       FROM products p
-      LEFT JOIN categories c ON p.category_id = c.id
+      LEFT JOIN categories c ON p.category_id = c.id 
     `;
     const products = db.prepare(query).all();
 
@@ -52,7 +52,7 @@ const productModel = {
     };
   },
 
-  // Buscar el id de una categoría por su nombre (delega a categoryModel)
+  // Buscar el id de una categoría por su nombre (delega a categoryModel) para traducir el nombre de categoría por su id (clave foránea)
   findCategoryIdByName: (name) => {
     const category = categoryModel.findByName(name);
     return category ? category.id : null;
@@ -60,7 +60,7 @@ const productModel = {
 
   // Insertar un producto y devolverlo ya con el formato de findById
   create: (data) => {
-    const categoryId = data.category
+    const categoryId = data.category // Si existe category, busca el id por nombre, si no, es null
       ? productModel.findCategoryIdByName(data.category)
       : null;
 
@@ -82,14 +82,13 @@ const productModel = {
 
   // Actualizar un producto y devolverlo actualizado
   update: (id, data) => {
-    const categoryId = data.category
+    const categoryId = data.category // Si existe category, busca el id por nombre, si no, es null
       ? productModel.findCategoryIdByName(data.category)
       : null;
 
     db.prepare(`
       UPDATE products
-      SET name = ?, description = ?, price = ?, image = ?,
-          stock = ?, isMostOrdered = ?, category_id = ?
+      SET name = ?, description = ?, price = ?, image = ?, stock = ?, isMostOrdered = ?, category_id = ?
       WHERE id = ?
     `).run(
       data.name,

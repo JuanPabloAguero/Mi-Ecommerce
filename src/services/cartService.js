@@ -13,18 +13,18 @@ const cartService = {
 
   // Obtener la cantidad total de ítems (para el badge del carrito en el header)
   getTotalQuantity: (reqOrSession) => {
-    const session = reqOrSession.session || reqOrSession;
+    const session = reqOrSession.session || reqOrSession; // Acepta req o session directamente
     const cart = cartService.getCart(session);
-    return cart.reduce((sum, item) => sum + item.quantity, 0);
+    return cart.reduce((sum, item) => sum + item.quantity, 0); // Suma las cantidades de todos los ítems
   },
 
-  // Obtener los productos detallados con subtotal y el total del monto (para la vista del carrito) (desde SQLite mediante productService)
+  // Obtener el detalle del carrito con precios y subtotales desde la DB
   getCartDetail: (session) => {
     const sessionCart = cartService.getCart(session);
 
     const cartItems = sessionCart
       .map(item => {
-        // Validar y obtener los datos reales del producto directamente desde la DB mediante productService
+        // Obtener el producto real desde la DB (ignorar si ya no existe)
         const product = productService.getProductById(item.productId);
         if (!product) return null;
 
@@ -34,7 +34,7 @@ const cartService = {
           subtotal: product.price * item.quantity
         };
       })
-      .filter(item => item !== null);
+      .filter(item => item !== null); // Descarta productos que ya no existen en la DB
 
     // Calcular total acumulado con datos reales
     const total = cartItems.reduce((acc, item) => acc + item.subtotal, 0);
@@ -44,14 +44,17 @@ const cartService = {
 
   // Agregar producto
   addItem: (session, productId) => {
+    // Verificar que el producto exista y tenga stock disponible
     const product = productService.getProductById(productId);
     if (!product || product.stock <= 0) return false;
 
     cartService.getCart(session);
 
+    // Buscar si el producto ya está en el carrito
     const existingIndex = session.cart.findIndex(item => Number(item.productId) === Number(productId));
 
     if (existingIndex !== -1) {
+      // Sumar solo si no supera el stock disponible
       if (session.cart[existingIndex].quantity < product.stock) {
         session.cart[existingIndex].quantity += 1;
       }
@@ -76,6 +79,7 @@ const cartService = {
         }
       } else if (action === 'decrease') {
         session.cart[index].quantity -= 1;
+        // Eliminar el ítem si la cantidad llega a 0
         if (session.cart[index].quantity <= 0) {
           session.cart.splice(index, 1);
         }
@@ -86,6 +90,7 @@ const cartService = {
   // Quitar producto
   removeItem: (session, productId) => {
     if (!session || !session.cart) return;
+    // Conserva todos los ítems excepto el indicado
     session.cart = session.cart.filter(item => Number(item.productId) !== Number(productId));
   },
 

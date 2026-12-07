@@ -1,8 +1,9 @@
 // src/middlewares/normalizeId.js
 const productService = require('../services/productService');
 
+// Middleware que valida el parámetro :id y carga el producto en req.product
 const normalizeId = (req, res, next) => {
-  const { id } = req.params;
+  const { id } = req.params; // ID recibido en la URL
 
   // Escenario 1: ID no numérico -> Status 400
   if (isNaN(id) || isNaN(Number(id))) {
@@ -12,7 +13,7 @@ const normalizeId = (req, res, next) => {
     });
   }
 
-  const numericId = Number(id);
+  const numericId = Number(id); // Convertir a número para consultar la DB
 
   // Validar que el producto existe en la base de datos
   const product = productService.getProductById(numericId);

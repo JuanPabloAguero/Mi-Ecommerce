@@ -1,11 +1,13 @@
 // src/models/categoryModel.js
-const db = require('../../db/database');
+const db = require('../../db/database'); // Conexión a SQLite
 
 const categoryModel = {
+  // Listar todas las categorías ordenadas por ID
   findAll: () => {
     return db.prepare('SELECT id, name FROM categories ORDER BY id').all();
   },
 
+  // Buscar una categoría por su ID
   findById: (id) => {
     return db.prepare('SELECT id, name FROM categories WHERE id = ?').get(id) || null;
   },
@@ -17,11 +19,13 @@ const categoryModel = {
       .get(name) || null;
   },
 
+  // Crear una nueva categoría y devolverla
   create: (name) => {
     const info = db.prepare('INSERT INTO categories (name) VALUES (?)').run(name);
-    return categoryModel.findById(Number(info.lastInsertRowid));
+    return categoryModel.findById(Number(info.lastInsertRowid)); //lastInsertRowid es el ID de la fila
   },
 
+  // Actualizar el nombre de una categoría y devolverla
   update: (id, name) => {
     db.prepare('UPDATE categories SET name = ? WHERE id = ?').run(name, id);
     return categoryModel.findById(id);

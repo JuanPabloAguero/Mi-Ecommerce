@@ -17,10 +17,12 @@ function runMigration() {
 
   // 3. Preparar sentencias SQL preparadas (Prepared Statements)
   // Usamos INSERT OR IGNORE para categorías y productos para evitar duplicados al reejecutar
+  // Leer todas las categorías de la tabla categories para obtener el category_id
   const selectAllCategoriesStmt = db.prepare(`
     SELECT id, name FROM categories
   `);
 
+  // Insertar cada producto con su category_id
   const insertProductStmt = db.prepare(`
     INSERT OR IGNORE INTO products (id, name, description, price, image, stock, isMostOrdered, category_id)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
@@ -34,12 +36,12 @@ function runMigration() {
     // 2. Crear un mapa para buscar el ID de la categoría por su nombre
     const categoryMap = {};
     for (const cat of categoriesFromDb) {
-      categoryMap[cat.name] = cat.id;
+      categoryMap[cat.name] = cat.id; 
     }
 
     // 3. Insertar cada producto con su category_id numérico
     for (const prod of productList) {
-      const categoryId = categoryMap[prod.category] || null;
+      const categoryId = categoryMap[prod.category] || null; // si no existe la categoría, asigna null
 
       insertProductStmt.run(
         prod.id,
