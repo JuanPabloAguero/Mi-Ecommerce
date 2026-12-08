@@ -12,7 +12,7 @@ const cors = require('cors'); // Para habilitar CORS, permitir peticiones cruzad
 const WebSocket = require('ws'); // Para crear el servidor WebSocket
 
 // Configuración y base de datos
-const { SESSION_SECRET, IS_PRODUCTION } = require('./src/config/env'); // Variables de entorno
+const { SESSION_SECRET, IS_PRODUCTION, CORS_ORIGINS } = require('./src/config/env'); // Variables de entorno (incluye orígenes CORS permitidos)
 const runMigration = require('./db/migrate'); // Para ejecutar la migración
 
 // Modelos y servicios
@@ -50,8 +50,22 @@ app.use(express.static(path.join(__dirname, 'public'))); // Exponer archivos est
 app.use(express.urlencoded({ extended: false })); // Para procesar envíos POST de formularios
 app.use(express.json()); // Para procesar envíos POST de JSON
 
+// Configuración de CORS para la API: restringe los orígenes permitidos y habilita preflight OPTIONS y JWT (Authorization)
+const corsOptions = {
+  origin: (origin, callback) => {
+    // Permite peticiones sin header Origin (ej. Postman, curl o mismo servidor) y los orígenes configurados en CORS_ORIGINS
+    if (!origin || CORS_ORIGINS.includes(origin)) {
+      return callback(null, true);
+    }
+    return callback(null, false); // Rechaza orígenes no autorizados omitiendo los headers CORS
+  },
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'], // Métodos HTTP permitidos (incluye preflight OPTIONS)
+  allowedHeaders: ['Content-Type', 'Authorization'], // Headers permitidos (incluye Authorization para tokens JWT)
+  optionsSuccessStatus: 204 // Código de respuesta para solicitudes preflight OPTIONS
+};
+
 // Rutas de la API (JSON) + CORS + manejadores de error (antes de sessionMiddleware porque la API usa JWT y no necesita sesión)
-app.use('/api', cors()); // Habilitar CORS para la API
+app.use('/api', cors(corsOptions)); // Habilitar CORS con orígenes permitidos y soporte preflight para toda la API
 app.use('/api', apiRoutes); // Rutas de la API
 app.use('/api', apiErrorHandler.notFound); // Manejador de error para rutas no encontradas en la API
 app.use('/api', apiErrorHandler.serverError); // Manejador de error para errores del servidor en la API
@@ -82,9 +96,12 @@ app.use(errorHandler.notFound);
 app.use(errorHandler.serverError);
 
 // Configurar WebSocket
-const server = http.createServer(app); // 1. Crear el servidor HTTP wrapping (envuelve) Express
 
-const wss = new WebSocket.Server({ server }); // 2. Instanciar el servidor WebSocket ligado al servidor HTTP
+// 1. Crear el servidor HTTP wrapping (envuelve) Express
+const server = http.createServer(app);
+
+// 2. Instanciar el servidor WebSocket ligado al servidor HTTP (no restringe el header Origin, por lo que permite tanto la tienda como el dashboard en Render; el acceso admin se valida por JWT en 'admin:auth')
+const wss = new WebSocket.Server({ server });
 
 // Lee la sesión del upgrade y delega el registro del socket a EventService
 wss.on("connection", (ws, req) => {
