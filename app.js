@@ -29,7 +29,12 @@ const errorHandler = require('./src/middlewares/errorHandler'); // Middlewares p
 const apiErrorHandler = require('./src/middlewares/apiErrorHandler'); // Manejadores de error de la API
 
 const app = express(); // Inicializar Express
-const PORT = process.env.PORT || 3000; // Puerto del servidor
+const PORT = process.env.PORT || 3000; // Puerto del servidor (Render asigna uno automáticamente en process.env.PORT)
+const HOST = '0.0.0.0'; // Escuchar en todas las interfaces de red (requerido por Render)
+
+// Confiar en el primer proxy inverso (Render maneja HTTPS y reenvía HTTP a Node)
+// Necesario para que las cookies con secure: true funcionen en producción
+app.set('trust proxy', 1);
 
 // Ejecutar migración inicial de forma idempotente (no duplica ni falla) si existe products.json, gracias a la instrucción INSERT OR IGNORE en db/migrate.js
 runMigration();
@@ -151,14 +156,29 @@ wss.on("connection", (ws, req) => {
   });
 });
 
+// Enviar un ping cada 30s para evitar que el proxy de Render cierre conexiones WebSocket inactivas
+const WS_PING_INTERVAL = 30000;
+const wsHeartbeat = setInterval(() => {
+  wss.clients.forEach((client) => {
+    if (client.readyState === WebSocket.OPEN) {
+      client.ping(); // El navegador responde pong automáticamente a nivel de protocolo
+    }
+  });
+}, WS_PING_INTERVAL);
+
+// Limpiar el intervalo si el servidor WebSocket se cierra
+wss.on('close', () => {
+  clearInterval(wsHeartbeat);
+});
+
 // Adjuntar el método broadcast del servicio a app si los controladores lo consumen desde req.app
 app.set('broadcast', (type, payload) => {
   eventService.broadcast(type, payload); // Envía un mensaje a todos los clientes conectados
 });
 
 // Inicia el servidor HTTP y WebSocket
-server.listen(PORT, () => {
-  console.log(`Servidor HTTP y WebSocket escuchando en el puerto ${PORT}`);
+server.listen(PORT, HOST, () => {
+  console.log(`Servidor HTTP y WebSocket escuchando en http://${HOST}:${PORT}`);
 });
 
 module.exports = app;

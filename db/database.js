@@ -3,7 +3,8 @@ const Database = require('better-sqlite3'); // Librería para manejar la base de
 const path = require('path');
 const fs = require('fs'); // Módulo para manejar el sistema de archivos
 
-const dbPath = path.join(__dirname, 'database.db'); // Ruta de la base de datos en /db
+// Permite definir una ruta externa (ej. disco persistente) o usar la ruta local por defecto
+const dbPath = process.env.DB_PATH || path.join(__dirname, 'database.db'); // Ruta de la base de datos SQLite
 const db = new Database(dbPath); // Conexión a SQLite
 
 // Habilitar claves foráneas en SQLite
